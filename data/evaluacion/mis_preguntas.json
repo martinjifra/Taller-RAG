@@ -1,0 +1,47 @@
+[
+  {
+    "pregunta": "¿Qué ocurre en Magic si el objetivo de un hechizo como Muestra de coraje ya no está en el campo de batalla cuando intenta resolverse?",
+    "fuente": "mtg_m14_rulebook.pdf",
+    "clave": "se contrarresta (no hace nada)"
+  },
+  {
+    "pregunta": "¿Qué significa la habilidad de un aura cuando dice criatura encantada?",
+    "fuente": "mtg_m14_rulebook.pdf",
+    "clave": "la criatura que tiene anexada el aura"
+  },
+  {
+    "pregunta": "¿Qué efecto tiene la carta Marca del vampiro sobre la criatura encantada?",
+    "fuente": "mtg_m14_rulebook.pdf",
+    "clave": "vínculo vital"
+  },
+  {
+    "pregunta": "¿Qué sucede con una carta de equipo si la criatura equipada abandona el campo de batalla?",
+    "fuente": "mtg_m15_quickstart.pdf",
+    "clave": "la carta de equipo permanece"
+  },
+  {
+    "pregunta": "¿En qué plataformas está disponible el juego digital Magic 2015 Duels of the Planeswalkers?",
+    "fuente": "mtg_m15_quickstart.pdf",
+    "clave": "Xbox One, Xbox Live Arcade, iPad, Steam, Android y Amazon"
+  },
+  {
+    "pregunta": "¿Qué ocurre cuando una habilidad exilia una carta en Magic?",
+    "fuente": "mtg_m15_quickstart.pdf",
+    "clave": "se remueve del campo de batalla y se pone aparte"
+  },
+  {
+    "pregunta": "¿Cuál es el deber de los nacionales y extranjeros en Colombia respecto a la Constitución y las leyes?",
+    "fuente": "constitucio-politica-colombia-1991.pdf",
+    "clave": "acatar la Constitución y las leyes, y respetar y obedecer a las autoridades"
+  },
+  {
+    "pregunta": "¿En qué casos responde patrimonialmente el Estado colombiano según el Artículo 90?",
+    "fuente": "constitucio-politica-colombia-1991.pdf",
+    "clave": "daños antijurídicos que le sean imputables"
+  },
+  {
+    "pregunta": "¿Cuál es el quórum mínimo de miembros requerido para que el Congreso pleno y las Cámaras abran sesiones o deliberen?",
+    "fuente": "constitucio-politica-colombia-1991.pdf",
+    "clave": "una cuarta parte de sus miembros"
+  }
+]
