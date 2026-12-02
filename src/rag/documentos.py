@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+from pypdf import PdfReader
 
 EXTENSIONES = {".md", ".txt", ".pdf"}
 
@@ -34,7 +35,9 @@ def separar_front_matter(contenido: str) -> tuple[dict, str]:
 
 def leer_pdf(ruta: Path) -> str:
     """Extrae el texto de un PDF página por página."""
-    raise NotImplementedError("Etapa 4: leer_pdf")
+    reader = PdfReader(str(ruta))
+    paginas = [(page.extract_text() or "").strip() for page in reader.pages]
+    return "\n\n".join(p for p in paginas if p)
 
 
 def leer_archivo(ruta: Path) -> str:

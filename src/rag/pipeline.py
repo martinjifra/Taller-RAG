@@ -89,4 +89,14 @@ def indexar_documentos(store, documentos) -> int:
 
 
 def indexar_fragmentos(store, documentos, tamano: int = 600, solapamiento: int = 100) -> int:
-    raise NotImplementedError("Etapa 4: indexar_fragmentos")
+    from .chunking import fragmentar_documentos
+
+    fragmentos = fragmentar_documentos(documentos, tamano=tamano, solapamiento=solapamiento)
+    if not fragmentos:
+        return 0
+    store.agregar(
+        [f.id for f in fragmentos],
+        [f.texto for f in fragmentos],
+        [dict(f.metadata) for f in fragmentos],
+    )
+    return len(fragmentos)
