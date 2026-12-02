@@ -1,13 +1,6 @@
 """Etapa 3 · Arquitectura de recuperación aumentada (RAG).
 
-Flujo de una pregunta:
-
-    pregunta ─► embedding ─► búsqueda en la base vectorial (top-k)
-             ─► ¿hay contexto suficiente? ──no──► "no encuentro esa información"
-             └─sí─► prompt = instrucciones + contexto + pregunta ─► LLM ─► respuesta con fuentes
-
-TODO etapa 3: construir_prompt, PipelineRAG e indexar_documentos.
-TODO etapa 4: indexar_fragmentos.
+Prueba: pytest tests/test_etapa3_rag.py
 """
 from __future__ import annotations
 
@@ -17,7 +10,16 @@ from .vector_store import Resultado
 
 RESPUESTA_SIN_CONTEXTO = "No encuentro esa información en los documentos de la empresa."
 
-PLANTILLA_PROMPT = ""  # TODO etapa 3
+PLANTILLA_PROMPT = """Eres un asistente útil y preciso. Responde la pregunta usando ÚNICAMENTE la información proporcionada en el contexto.
+Cita la fuente entre corchetes al final de cada afirmación (por ejemplo: [fuente]).
+Si la respuesta no está en el contexto, responde exactamente: "{sin_contexto}"
+
+<contexto>
+{contexto}
+</contexto>
+
+Pregunta: {pregunta}
+Respuesta:"""
 
 
 @dataclass
@@ -30,11 +32,19 @@ class RespuestaRAG:
 
 
 def formatear_contexto(resultados: list[Resultado]) -> str:
-    raise NotImplementedError("Etapa 3: formatear_contexto")
+    bloques = []
+    for idx, res in enumerate(resultados, start=1):
+        fuente = res.metadata.get("fuente", res.id)
+        bloques.append(f"[{idx}] (fuente: {fuente})\n{res.texto}")
+    return "\n".join(bloques)
 
 
 def construir_prompt(pregunta: str, resultados: list[Resultado]) -> str:
-    raise NotImplementedError("Etapa 3: construir_prompt")
+    return PLANTILLA_PROMPT.format(
+        sin_contexto=RESPUESTA_SIN_CONTEXTO,
+        contexto=formatear_contexto(resultados),
+        pregunta=pregunta,
+    )
 
 
 class PipelineRAG:
@@ -42,14 +52,40 @@ class PipelineRAG:
         self.store, self.llm, self.k, self.umbral = store, llm, k, umbral
 
     def recuperar(self, pregunta: str, filtro: dict | None = None) -> list[Resultado]:
-        raise NotImplementedError("Etapa 3: PipelineRAG.recuperar")
+        candidatos = self.store.buscar(pregunta, k=self.k, filtro=filtro)
+        return [r for r in candidatos if r.score >= self.umbral]
 
     def responder(self, pregunta: str, filtro: dict | None = None) -> RespuestaRAG:
-        raise NotImplementedError("Etapa 3: PipelineRAG.responder")
+        relevantes = self.recuperar(pregunta, filtro=filtro)
+        if not relevantes:
+            return RespuestaRAG(
+                pregunta=pregunta,
+                texto=RESPUESTA_SIN_CONTEXTO,
+                fuentes=[],
+                resultados=[],
+                prompt="",
+            )
+        prompt = construir_prompt(pregunta, relevantes)
+        respuesta_txt = self.llm.generar(prompt)
+        fuentes = list(dict.fromkeys(r.metadata.get("fuente", r.id) for r in relevantes))
+        return RespuestaRAG(
+            pregunta=pregunta,
+            texto=respuesta_txt,
+            fuentes=fuentes,
+            resultados=relevantes,
+            prompt=prompt,
+        )
 
 
 def indexar_documentos(store, documentos) -> int:
-    raise NotImplementedError("Etapa 3: indexar_documentos")
+    docs = list(documentos)
+    if not docs:
+        return 0
+    ids = [d.fuente for d in docs]
+    textos = [d.texto for d in docs]
+    metadatas = [dict(d.metadata) for d in docs]
+    store.agregar(ids, textos, metadatas)
+    return len(docs)
 
 
 def indexar_fragmentos(store, documentos, tamano: int = 600, solapamiento: int = 100) -> int:
